@@ -11,27 +11,30 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-DEBUG = os.getenv('DJANGO_DEBUG', 'False') == 'True'
 ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', 'boseservicecenter.co.in,www.boseservicecenter.co.in').split(',')
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-)yf4r)4%g@iifsz8+o5@-ahl!fq6yqup4!#s6&9c0sm5+zc&1-'
+DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() == "true"
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("Set the DJANGO_SECRET_KEY environment variable.")
+    SECRET_KEY = "django-insecure-local-development-only"
 
 # SECURITY WARNING: don't run with debug turned on in production!
 
-DEBUG = False
 
-# ALLOWED_HOSTS = ['boseservicecenter.co.in', 'www.boseservicecenter.co.in','http://boseservicecenter.co.in','https://boseservicecenter.co.in','145.223.19.36']
-ALLOWED_HOSTS = ['boseservicecenter.co.in', 'www.boseservicecenter.co.in','145.223.19.36']
 
 
 # Application definition
