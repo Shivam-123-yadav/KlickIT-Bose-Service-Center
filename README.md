@@ -1,24 +1,56 @@
 # Bose Service Centre — Service Booking & E-Commerce Platform
 
-A Django-based service booking and e-commerce platform built for a Bose product retailer, covering
-online product sales, customer service appointment booking, and payment processing.
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![Django 5.1](https://img.shields.io/badge/Django%205.1-092E20?style=flat-square&logo=django&logoColor=white) ![DRF](https://img.shields.io/badge/DRF-A30000?style=flat-square&logo=django&logoColor=white) ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white) ![Cashfree](https://img.shields.io/badge/Cashfree-6933D3?style=flat-square&logo=razorpay&logoColor=white)
 
-> **Note:** The original production deployment is currently offline due to organisational changes
-> at the client company. The application is fully functional and can be redeployed on request. A
-> hosted demo link will be added here once available.
+A production Django platform built for an authorised Bose service centre in Mumbai. Customers can buy
+genuine Bose spares and accessories, book onsite or offsite repair visits, and pay online — while staff
+manage orders, inventory imports and appointments from a customised admin.
 
-The platform processed 500+ customer bookings in its first quarter in production, with a payment
-flow designed around server-side callback verification to prevent duplicate or mismatched orders.
+> The original production deployment is offline following organisational changes at the client. The
+> codebase is complete and can be redeployed on request.
 
 ---
 
 ## Screenshots
 
-<img width="1919" height="956" alt="Home Page" src="https://github.com/user-attachments/assets/1b1fdf83-5ec7-40f8-9a53-1c57744513a3" />
+<img width="100%" alt="Home page" src="https://github.com/user-attachments/assets/1b1fdf83-5ec7-40f8-9a53-1c57744513a3" />
+<p align="center"><em>Home page</em></p>
 
-<img width="1920" height="959" alt="Booking Page" src="https://github.com/user-attachments/assets/86a26c75-d46e-423b-8a3f-9f5ec014c733" />
+<img width="100%" alt="Service booking" src="https://github.com/user-attachments/assets/86a26c75-d46e-423b-8a3f-9f5ec014c733" />
+<p align="center"><em>Service booking</em></p>
 
-<img width="1920" height="1000" alt="Dashboard" src="https://github.com/user-attachments/assets/afca2932-efcd-42b2-859b-f17966e2f5e7" />
+<img width="100%" alt="Admin dashboard" src="https://github.com/user-attachments/assets/afca2932-efcd-42b2-859b-f17966e2f5e7" />
+<p align="center"><em>Admin dashboard</em></p>
+
+
+---
+
+## What It Does
+
+**Shop**
+- Product catalogue with categories, colour variants and multi-image galleries
+- Cart, wishlist, Buy Now, checkout and order history
+- Product reviews with like / unlike
+
+**Service booking**
+- Onsite (technician visit) and offsite (drop-off) repair appointments
+- Admin can manually disable dates/slots when the centre is unavailable
+
+**Payments**
+- Cashfree payment gateway integration
+- Payment status is confirmed from the gateway's server-side response before an order is marked paid,
+  preventing duplicate or mismatched orders
+
+**Operations**
+- Bulk product import from CSV using Pandas
+- PDF bills generated with WeasyPrint
+- Google review fetching (Selenium / Playwright) shown on product pages
+- Scheduled database backups
+- Email notifications for orders and bookings
+
+**SEO**
+- Slug-based URLs, XML sitemap, `robots.txt`
+- Location landing pages (e.g. *Bose service center in Andheri*) and blog content
 
 ---
 
@@ -26,120 +58,92 @@ flow designed around server-side callback verification to prevent duplicate or m
 
 | Layer | Technology |
 |---|---|
-| Backend | Python, Django, Django REST Framework |
+| Backend | Python, Django 5.1, Django REST Framework, SimpleJWT |
 | Database | MySQL |
-| Frontend | HTML, CSS, JavaScript |
-| Async / Data | Pandas (CSV product import), Playwright (review scraping) |
+| Frontend | Django templates, HTML, CSS, JavaScript, Bootstrap |
 | Payments | Cashfree Payment Gateway |
-| PDF Generation | WeasyPrint |
-| Deployment | Linux VPS, Gunicorn, Nginx |
+| Data / Docs | Pandas (CSV import), WeasyPrint (PDF invoices) |
+| Automation | Selenium, Playwright (review scraping), `schedule` (backups) |
+| Deployment | Linux VPS, Gunicorn, Nginx, Let's Encrypt |
 
 ---
 
-## Key Features
+## Architecture
 
-- Product catalogue with categories, colour variants, and image management
-- Cart, wishlist, checkout, and order history
-- Customer service appointment booking (onsite and offsite visits)
-- Cashfree payment integration with server-side callback verification
-- CSV-based bulk product import
-- Google review scraping for product pages
-- Custom Django admin for order, inventory, and appointment management
-- SEO: slug-based URLs, sitemap, robots.txt
-- Email notifications for orders and bookings
-- JWT-ready authentication with custom user model
-
----
-
----
-
-## Installation
-
-**Prerequisites:** Python 3.10+, MySQL server, pip
-
-```bash
-git clone https://github.com/Shivam-123-yadav/bose-service-centre.git
-cd bose-service-centre
+```
+myproject/          Django project: settings, root URLs, WSGI/ASGI
+myapp/
+  models.py         User, ItemDetail, TypeColor, Cart, Order, Wishlist, Review,
+                    onsite/offsite visit, payment status, ManualDisabled ...
+  views.py          Catalogue, cart, checkout, booking and payment views
+  serializers.py    DRF serializers for JSON endpoints
+  sitemaps.py       SEO sitemap
+  utils/            Helpers (PDF, scraping, email)
+  templates/        Page templates
+  static/           CSS, JS, images
 ```
 
-Create and activate a virtual environment
+**Order flow:** Cart → Checkout → Order created (pending) → Cashfree session → customer pays →
+return URL handler verifies status with Cashfree → order marked paid → bill PDF + email.
+
+---
+
+## Local Setup
+
+**Prerequisites:** Python 3.10+, pip, MySQL server
 
 ```bash
+git clone https://github.com/Shivam-123-yadav/KlickIT-Bose-Service-Center.git
+cd KlickIT-Bose-Service-Center
+
 python -m venv venv
-```
+source venv/bin/activate        # Windows: venv\Scripts\activate
 
-**Windows**
-```bash
-venv\Scripts\activate
-```
-
-**Linux / macOS**
-```bash
-source venv/bin/activate
-```
-
-Install dependencies
-
-```bash
 pip install -r requirements.txt
 ```
 
-### Environment variables
+### Configuration
 
-Copy the example environment file and fill in your own values — no credentials are committed to
-this repository:
+Secrets are read from environment variables, never committed. Copy the template and fill it in:
 
 ```bash
 cp .env.example .env
 ```
 
-`.env` expects:
+| Variable | Purpose |
+|---|---|
+| `DJANGO_SECRET_KEY` | Django cryptographic signing key |
+| `DJANGO_DEBUG` | `True` locally, `False` in production |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated hostnames, e.g. `localhost,127.0.0.1` |
 
-```
-SECRET_KEY=
-DEBUG=True
-DB_NAME=
-DB_USER=
-DB_PASSWORD=
-DB_HOST=127.0.0.1
-DB_PORT=3306
-CASHFREE_APP_ID=
-CASHFREE_SECRET_KEY=
-EMAIL_HOST_USER=
-EMAIL_HOST_PASSWORD=
-```
-
-Create the database
+Database connection settings (`NAME`, `USER`, `PASSWORD`, `HOST`) live in the `DATABASES` block of
+`myproject/settings.py`. Create the database first:
 
 ```sql
-CREATE DATABASE boseservicecentre;
+CREATE DATABASE boseservicecentre CHARACTER SET utf8mb4;
 ```
 
-Run migrations and create a superuser
+### Run
 
 ```bash
 python manage.py migrate
 python manage.py createsuperuser
-```
-
-Start the development server
-
-```bash
 python manage.py runserver
 ```
 
-Visit `http://127.0.0.1:8000/`
+Open http://127.0.0.1:8000/ (admin panel at `/admin/`).
 
 ---
 
 ## Deployment
 
-The application is configured for standard Django production deployment (Gunicorn + Nginx behind
-HTTPS, `DEBUG=False`, `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` set per environment). It can be
-deployed to any VPS, or to platforms like Render or Railway with a MySQL/PostgreSQL add-on.
+Runs behind Gunicorn and Nginx over HTTPS with `DJANGO_DEBUG=False` and `DJANGO_ALLOWED_HOSTS` set to
+the production domain. Static files are served by Nginx after `python manage.py collectstatic`.
 
 ---
 
-## License
+## Author
 
-This project is shared for portfolio and educational purposes.
+**Shivam Yadav** — Python / Django Developer · [GitHub](https://github.com/Shivam-123-yadav)
+
+This repository is shared for portfolio purposes.
